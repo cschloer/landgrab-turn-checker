@@ -1,0 +1,55 @@
+name: turn-check
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: turn-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install httpx==0.28.1
+      - name: Check whose turn it is
+        env:
+          GAMES: ${{ vars.GAMES }}
+          ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          ROUTINE_TOKEN: ${{ secrets.ROUTINE_TOKEN }}
+          LG_BOT1_USER: ${{ secrets.LG_BOT1_USER }}
+          LG_BOT1_PASSWORD: ${{ secrets.LG_BOT1_PASSWORD }}
+          LG_BOT2_USER: ${{ secrets.LG_BOT2_USER }}
+          LG_BOT2_PASSWORD: ${{ secrets.LG_BOT2_PASSWORD }}
+          LG_BOT3_USER: ${{ secrets.LG_BOT3_USER }}
+          LG_BOT3_PASSWORD: ${{ secrets.LG_BOT3_PASSWORD }}
+          LG_BOT4_USER: ${{ secrets.LG_BOT4_USER }}
+          LG_BOT4_PASSWORD: ${{ secrets.LG_BOT4_PASSWORD }}
+          LG_BOT5_USER: ${{ secrets.LG_BOT5_USER }}
+          LG_BOT5_PASSWORD: ${{ secrets.LG_BOT5_PASSWORD }}
+          LG_BOT6_USER: ${{ secrets.LG_BOT6_USER }}
+          LG_BOT6_PASSWORD: ${{ secrets.LG_BOT6_PASSWORD }}
+          LG_BOT7_USER: ${{ secrets.LG_BOT7_USER }}
+          LG_BOT7_PASSWORD: ${{ secrets.LG_BOT7_PASSWORD }}
+          LG_BOT8_USER: ${{ secrets.LG_BOT8_USER }}
+          LG_BOT8_PASSWORD: ${{ secrets.LG_BOT8_PASSWORD }}
+        run: python check.py
+      - name: Save fired-turn state
+        run: |
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git config user.name "turn-check"
+            git config user.email "turn-check@users.noreply.github.com"
+            git add state.json
+            git commit -m "state: fired turns"
+            git push
+          fi
