@@ -17,3 +17,15 @@ private repo; this repo holds only the checker.
 
 `state.json` records which (game, bot, turn) has already been fired, so a slow run isn't fired
 twice. If the bot is still up after `REFIRE_MINUTES` (default 75), it fires again.
+
+## External trigger (GitHub's cron is unreliable)
+GitHub's `schedule:` trigger is kept, but it may not fire. An external cron service (e.g. cron-job.org)
+also starts the workflow every 5 minutes through the API:
+
+- `POST https://api.github.com/repos/cschloer/landgrab-turn-checker/actions/workflows/turn-check.yml/dispatches`
+- Headers: `Authorization: Bearer <fine-grained token>`, `Accept: application/vnd.github+json`,
+  `X-GitHub-Api-Version: 2022-11-28`, `Content-Type: application/json`
+- Body: `{"ref":"main"}`. Success is HTTP 204.
+- Token: a fine-grained PAT for this repo only, with **Actions: Read and write** and nothing else.
+
+Both triggers can run safely side by side, because `state.json` stops a turn from being fired twice.
