@@ -2,7 +2,7 @@ name: turn-check
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/5 * * * *"   # every 5 min (GitHub may delay or skip under load)
   workflow_dispatch:
 
 permissions:
