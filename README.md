@@ -16,7 +16,7 @@ private repo; this repo holds only the checker.
 - `ROUTINE_TOKEN`: the trigger's bearer token.
 
 `state.json` records which (game, bot, turn) has already been fired, so a slow run isn't fired
-twice. If the bot is still up after `REFIRE_MINUTES` (default 75), it fires again.
+twice. If the bot is still up after `REFIRE_MINUTES` (default 30), it fires again.
 
 ## External trigger (GitHub's cron is unreliable)
 GitHub's `schedule:` trigger is kept, but it may not fire. An external cron service (e.g. cron-job.org)

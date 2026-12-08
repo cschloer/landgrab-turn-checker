@@ -11,7 +11,7 @@ Env:
   LG_BOT<n>_USER / LG_BOT<n>_PASSWORD   bot logins (n = 1..12)
   ROUTINE_FIRE_URL    https://api.anthropic.com/v1/claude_code/routines/<id>/fire
   ROUTINE_TOKEN       bearer token for that trigger
-  REFIRE_MINUTES      re-fire for the same turn after this long if the bot is still up (default 75)
+  REFIRE_MINUTES      re-fire for the same turn after this long if the bot is still up (default 30)
 """
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def main() -> int:
     up = who_is_up(games, bots)
     print("up:", up or "nobody")
     now = time.time()
-    refire = float(os.environ.get("REFIRE_MINUTES", "75")) * 60
+    refire = float(os.environ.get("REFIRE_MINUTES", "30")) * 60
     fresh = [k for k in (f"{g}:{n}:{t}" for g, n, t in up) if now - state.get(k, 0) > refire]
     if fresh:
         fire("Bots up: " + ", ".join(f"game {k.split(':')[0]} bot{k.split(':')[1]}" for k in fresh))
